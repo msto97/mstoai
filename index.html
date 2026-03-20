@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dark AI Video Generator</title>
+
+<style>
+body {
+  margin:0;
+  font-family: 'Courier New', monospace;
+  background: #05070d;
+  color: #cbd5f5;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  height:100vh;
+}
+
+.container {
+  width:90%;
+  max-width:500px;
+  background: rgba(10,15,30,0.9);
+  border: 1px solid #1e293b;
+  padding: 25px;
+  border-radius: 15px;
+  box-shadow: 0 0 30px #0a0f2c;
+  text-align:center;
+}
+
+h1 {
+  font-size: 22px;
+  margin-bottom: 15px;
+  color:#7f9cf5;
+  letter-spacing:2px;
+}
+
+textarea {
+  width:100%;
+  padding:12px;
+  background:#020617;
+  border:1px solid #1e293b;
+  color:#cbd5f5;
+  border-radius:10px;
+}
+
+button {
+  width:100%;
+  padding:12px;
+  margin-top:10px;
+  background:#0f172a;
+  border:1px solid #334155;
+  color:#94a3b8;
+  cursor:pointer;
+  transition:0.3s;
+}
+
+button:hover {
+  background:#1e293b;
+  color:#e2e8f0;
+}
+
+video {
+  width:100%;
+  margin-top:20px;
+  border:1px solid #1e293b;
+}
+
+#status {
+  margin-top:10px;
+  font-size:13px;
+  color:#64748b;
+}
+
+.download {
+  margin-top:10px;
+  display:none;
+}
+
+.download a {
+  color:#7f9cf5;
+  text-decoration:none;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>☠ DARK AI VIDEO ☠</h1>
+
+<textarea id="prompt" placeholder="Describe your dark vision..."></textarea>
+
+<button onclick="improve()">⚡ Dark Prompt</button>
+<button onclick="generate()">⛧ Generate ⛧</button>
+
+<p id="status"></p>
+
+<video id="video" controls></video>
+
+<div class="download" id="downloadBox">
+  <a id="downloadLink" download>⬇ Download</a>
+</div>
+
+</div>
+
+<script>
+
+function improve() {
+  let p = document.getElementById("prompt");
+  p.value = "dark gothic horror scene, " + p.value + ", cinematic, shadows, high detail, eerie atmosphere";
+}
+
+async function generate() {
+  const prompt = document.getElementById("prompt").value;
+  const status = document.getElementById("status");
+  const video = document.getElementById("video");
+  const download = document.getElementById("downloadBox");
+  const link = document.getElementById("downloadLink");
+
+  status.innerText = "⛧ Generating darkness...";
+  download.style.display = "none";
+
+  const res = await fetch("https://api.replicate.com/v1/predictions", {
+    method:"POST",
+    headers:{
+      "Authorization":"Token YOUR_API_KEY",
+      "Content-Type":"application/json"
+    },
+    body: JSON.stringify({
+      version:"MODEL_VERSION_ID",
+      input:{ prompt: prompt }
+    })
+  });
+
+  let data = await res.json();
+
+  while(data.status !== "succeeded") {
+    await new Promise(r=>setTimeout(r,3000));
+
+    const check = await fetch(data.urls.get,{
+      headers:{ "Authorization":"Token YOUR_API_KEY" }
+    });
+
+    data = await check.json();
+    status.innerText = "⛧ Summoning...";
+  }
+
+  const videoUrl = data.output[0];
+
+  video.src = videoUrl;
+  link.href = videoUrl;
+
+  download.style.display = "block";
+  status.innerText = "☠ Done ☠";
+}
+
+</script>
+
+</body>
+</html>
